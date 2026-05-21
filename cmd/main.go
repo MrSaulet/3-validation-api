@@ -1,18 +1,28 @@
 package main
 
 import (
-	"encoding/json"
-	"fmt"
+	"3-validation-api/config"
+	"3-validation-api/internal/handler"
+	"log"
 	"net/http"
 )
 
-type Email struct {
+type Config struct {
+	Email    string
+	Password string
+	Address  string
 }
 
 func main() {
+	conf := config.LoadConfig()
 	router := http.NewServeMux()
-	email := Email{}
-	router.HandleFunc("POST /send", email.sendEmail())
-	router.HandleFunc("GET /verify/{hash}", email.verifyEmail())
-	http.ListenAndServe(":8080", router)
+	handler.NewValidationHandler(router, handler.DepsEmail{
+		Configs: conf,
+	})
+
+	err := http.ListenAndServe(":8080", router)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 }
