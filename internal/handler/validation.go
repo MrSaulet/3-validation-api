@@ -21,6 +21,7 @@ type DepsEmail struct {
 func NewValidationHandler(router *http.ServeMux, deps DepsEmail) {
 	verify := Email{
 		Configs: deps.Configs,
+		Token:   make(map[string]string),
 	}
 	router.HandleFunc("POST /send", verify.sendEmail())
 	router.HandleFunc("GET /verify/{hash}", verify.verifyEmail())
